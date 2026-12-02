@@ -3,8 +3,8 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
 
 root              := justfile_directory()
-frontend_dir        := root / "bscreen-frontend"
-backend_dir        := root / "bscreen-backend"
+frontend_dir      := root / "bscreen-frontend"
+backend_dir       := root / "bscreen-backend"
 
 
 # cross-platform tools
@@ -32,24 +32,25 @@ _dev-frontend:
 _dev-backend:
     cd "{{backend_dir}}" {{and}} go run .
 
-# Dev mode
+# Livekit dev mode
+_dev-livekit:
+    livekit-server --dev
+
+# Dev mode: including frontend, backend and livekit-server
 [parallel]
-dev: _dev-frontend _dev-backend
+dev: _dev-frontend _dev-backend _dev-livekit
 
 
-# Frontend prod mode
-_prod-frontend:
+# Build frontend 
+build:
     cd "{{frontend_dir}}" {{and}} npm run build
+
 
 # Backend prod mode
 [env('ENV', 'production')]
 [env('GIN_MODE', 'release')]
-_prod-backend:
+prod:
     cd "{{backend_dir}}" {{and}} go run .
-
-# Prod mode: build frontend and run backend
-[parallel]
-prod: _prod-frontend _prod-backend
 
 
 # Clean frontend
