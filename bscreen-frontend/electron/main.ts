@@ -1,9 +1,7 @@
-import { app, BrowserWindow } from 'electron'
-import { createRequire } from 'node:module'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
-const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // The built directory structure
@@ -24,35 +22,77 @@ export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
 
-let win: BrowserWindow | null
+let loginWindow: BrowserWindow | null
+let lobbyWindow: BrowserWindow | null
 
-function createWindow() {
-  win = new BrowserWindow({
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.mjs'),
-    },
-  })
+// 原型阶段没有后端：登录时填写的用户名由主进程保管，打开主窗口时交给主窗口显示
+let currentUsername = ''
 
-  // Test active push message to Renderer-process.
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', (new Date).toLocaleString())
-  })
+const preloadPath = path.join(__dirname, 'preload.mjs')
 
+// 两个窗口加载的是同一个页面，靠地址里的 hash 区分要显示的内容
+function loadPage(win: BrowserWindow, hash: string) {
   if (VITE_DEV_SERVER_URL) {
-    win.loadURL(VITE_DEV_SERVER_URL)
+    win.loadURL(`${VITE_DEV_SERVER_URL}#${hash}`)
   } else {
-    // win.loadFile('dist/index.html')
-    win.loadFile(path.join(RENDERER_DIST, 'index.html'))
+    win.loadFile(path.join(RENDERER_DIST, 'index.html'), { hash })
   }
 }
 
+// 登录窗口：尺寸较小，不允许调整大小
+function createLoginWindow() {
+  loginWindow = new BrowserWindow({
+    width: 360,
+    height: 480,
+    resizable: false,
+    webPreferences: {
+      preload: preloadPath,
+    },
+  })
+  loadPage(loginWindow, '/login')
+  loginWindow.on('closed', () => {
+    loginWindow = null
+  })
+}
+
+// 主窗口：创建或加入房间的窗口
+function createLobbyWindow() {
+  lobbyWindow = new BrowserWindow({
+    width: 960,
+    height: 640,
+    webPreferences: {
+      preload: preloadPath,
+    },
+  })
+  loadPage(lobbyWindow, '/lobby')
+  lobbyWindow.on('closed', () => {
+    lobbyWindow = null
+  })
+}
+
+// 登录窗口发来：登录成功。
+// 先打开主窗口，再关闭登录窗口，这样切换的过程中始终有窗口存在，应用不会退出。
+ipcMain.on('login-success', (_event, username: string) => {
+  currentUsername = typeof username === 'string' ? username : ''
+  if (!lobbyWindow) createLobbyWindow()
+  loginWindow?.close()
+})
+
+// 主窗口发来：退出登录。同样先打开登录窗口，再关闭主窗口。
+ipcMain.on('logout', () => {
+  if (!loginWindow) createLoginWindow()
+  lobbyWindow?.close()
+})
+
+// 主窗口询问：当前登录的用户名
+ipcMain.handle('get-current-user', () => currentUsername)
+
 // Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
+// for the app and menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
-    win = null
   }
 })
 
@@ -60,8 +100,8 @@ app.on('activate', () => {
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
   if (BrowserWindow.getAllWindows().length === 0) {
-    createWindow()
+    createLoginWindow()
   }
 })
 
-app.whenReady().then(createWindow)
+app.whenReady().then(createLoginWindow)

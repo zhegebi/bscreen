@@ -1,0 +1,13 @@
+// 全局基础样式，由 main.ts 引入；各个 .vue 文件里的样式都写在 scoped 块中
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, 'Microsoft YaHei', sans-serif;
+  color: #1f2329;
+  background: #fff;
+}
