@@ -9,5 +9,11 @@ interface Window {
     logout(): void
     /** 主窗口使用：向主进程询问当前登录的用户名 */
     getCurrentUser(): Promise<string>
+    /** 主窗口使用：创建或加入房间后，请主进程打开房间窗口 */
+    enterRoom(isOwner: boolean): void
+    /** 房间窗口使用：退出房间或关闭房间后，请主进程关闭房间窗口 */
+    leaveRoom(): void
+    /** 房间窗口使用：向主进程询问当前自己是不是房主 */
+    getRoomInfo(): Promise<{ isOwner: boolean }>
   }
 }

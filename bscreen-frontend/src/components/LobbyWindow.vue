@@ -14,17 +14,9 @@
 
     <main class="actions">
       <div class="action">
-        <button type="button" class="action-button">
-          <svg
-            viewBox="0 0 48 48"
-            width="48"
-            height="48"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+        <button type="button" class="action-button" @click="handleCreateRoom">
+          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="8" width="36" height="24" rx="3" />
             <path d="M18 40h12M24 32v8" />
             <path d="M24 14v12M18 20h12" />
@@ -34,16 +26,8 @@
           <span>创建房间</span>
           <!-- 鼠标悬停在箭头上时，显示下面的浮窗 -->
           <span class="dropdown-trigger">
-            <svg
-              viewBox="0 0 16 16"
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M3.5 6l4.5 4.5L12.5 6" />
             </svg>
             <div class="popover">
@@ -58,16 +42,8 @@
 
       <div class="action">
         <button type="button" class="action-button" @click="joinWindowOpen = true">
-          <svg
-            viewBox="0 0 48 48"
-            width="48"
-            height="48"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="8" width="36" height="24" rx="3" />
             <path d="M18 40h12M24 32v8" />
             <path d="M14 20h16M24 14l6 6-6 6" />
@@ -79,7 +55,7 @@
       </div>
     </main>
 
-    <JoinRoomWindow v-if="joinWindowOpen" @close="joinWindowOpen = false" />
+    <JoinRoomWindow v-if="joinWindowOpen" @close="joinWindowOpen = false" @join="handleJoinRoom" />
   </div>
 </template>
 
@@ -96,6 +72,16 @@ window.bscreen.getCurrentUser().then((name) => {
 // 退出登录：请主进程关闭主窗口并重新打开登录窗口
 function handleLogout() {
   window.bscreen.logout()
+}
+
+// 创建房间：原型阶段直接进入房间窗口，并把自己当作房主
+function handleCreateRoom() {
+  window.bscreen.enterRoom(true)
+}
+
+// 加入房间：原型阶段直接进入房间窗口，自己是普通成员
+function handleJoinRoom() {
+  window.bscreen.enterRoom(false)
 }
 
 // “使用个人房间号”的勾选状态。原型阶段只记录勾选与否，不参与任何逻辑。

@@ -6,8 +6,7 @@
         <button type="button" class="close" @click="emit('close')">×</button>
       </div>
       <input v-model="roomCode" type="text" placeholder="房间号" />
-      <!-- 占位按钮，目前点击后没有任何效果 -->
-      <button type="button" class="join">加入房间</button>
+      <button type="button" class="join" @click="emit('join')">加入房间</button>
     </div>
   </div>
 </template>
@@ -17,6 +16,7 @@ import { ref } from 'vue'
 
 const emit = defineEmits<{
   (e: 'close'): void
+  (e: 'join'): void
 }>()
 
 const roomCode = ref('')
