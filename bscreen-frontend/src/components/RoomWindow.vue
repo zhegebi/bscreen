@@ -36,7 +36,7 @@
     <!-- 底栏工具：目前都是占位 -->
     <footer ref="toolbarElement" class="toolbar"
       :class="{ hidden: !toolbarVisible, 'popovers-visible': toolbarOverflowVisible }"
-      @pointerenter="handleToolbarEnter" @pointerleave="handleToolbarLeave" @transitionend="handleToolbarTransitionEnd">
+      @transitionend="handleToolbarTransitionEnd">
       <!-- 屏幕共享：自己共享时，这个按钮变成“关闭共享”；其他成员共享时是灰色的，点击后给出提示 -->
       <div class="tool">
         <button type="button" class="tool-button share" :class="{ active: isSelfSharing, unavailable: otherIsSharing }"
@@ -325,17 +325,6 @@ function handlePointerLeave() {
   clearToolbarTimer()
   toolbarVisible.value = false
   toolbarOverflowVisible.value = false
-}
-
-function handleToolbarEnter() {
-  pointerInToolbar = true
-  clearToolbarTimer()
-  showToolbar()
-}
-
-function handleToolbarLeave() {
-  pointerInToolbar = false
-  scheduleToolbarHide()
 }
 
 function handleToolbarTransitionEnd(event: TransitionEvent) {
