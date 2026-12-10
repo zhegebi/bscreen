@@ -15,8 +15,16 @@
     <main class="actions">
       <div class="action">
         <button type="button" class="action-button" @click="handleCreateRoom">
-          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 48 48"
+            width="48"
+            height="48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="6" y="8" width="36" height="24" rx="3" />
             <path d="M18 40h12M24 32v8" />
             <path d="M24 14v12M18 20h12" />
@@ -26,8 +34,16 @@
           <span>创建房间</span>
           <!-- 鼠标悬停在箭头上时，显示下面的浮窗 -->
           <span class="dropdown-trigger">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"
-              stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M3.5 6l4.5 4.5L12.5 6" />
             </svg>
             <div class="popover">
@@ -42,8 +58,16 @@
 
       <div class="action">
         <button type="button" class="action-button" @click="joinWindowOpen = true">
-          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 48 48"
+            width="48"
+            height="48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="6" y="8" width="36" height="24" rx="3" />
             <path d="M18 40h12M24 32v8" />
             <path d="M14 20h16M24 14l6 6-6 6" />

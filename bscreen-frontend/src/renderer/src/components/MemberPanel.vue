@@ -3,7 +3,9 @@
     <div class="panel-header">成员（{{ members.length }}）</div>
     <ul class="member-list">
       <li v-for="member in members" :key="member.id" class="member-row">
-        <span class="avatar" :style="{ backgroundColor: member.color }">{{ member.name.charAt(0) }}</span>
+        <span class="avatar" :style="{ backgroundColor: member.color }">{{
+          member.name.charAt(0)
+        }}</span>
         <span class="member-name">
           {{ member.name }}
           <span v-if="member.isSelf" class="tag">我</span>
@@ -13,15 +15,37 @@
              自己这一行没有音量图标，因为不需要调节自己发出去的声音。 -->
         <HoverPopover v-if="!member.isSelf" placement="left">
           <template #trigger>
-            <button type="button" class="volume-button" :class="{ muted: member.muted }"
-              @click="member.muted = !member.muted">
-              <svg v-if="member.muted" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <button
+              type="button"
+              class="volume-button"
+              :class="{ muted: member.muted }"
+              @click="member.muted = !member.muted"
+            >
+              <svg
+                v-if="member.muted"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <path d="M4 9v6h4l5 4V5L8 9H4z" />
                 <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
               </svg>
-              <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                v-else
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <path d="M4 9v6h4l5 4V5L8 9H4z" />
                 <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
               </svg>

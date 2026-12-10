@@ -4,8 +4,17 @@
       <!-- 主界面：有人共享时显示共享画面的占位区域，无人共享时显示成员的头像和名字 -->
       <main class="main-area">
         <div v-if="sharer" class="share-view">
-          <svg class="share-icon" viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor"
-            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            class="share-icon"
+            viewBox="0 0 48 48"
+            width="64"
+            height="64"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="6" y="8" width="36" height="24" rx="3" />
             <path d="M18 40h12M24 32v8" />
           </svg>
@@ -14,7 +23,9 @@
         </div>
         <div v-else class="avatar-grid">
           <div v-for="member in members" :key="member.id" class="member-tile">
-            <span class="avatar" :style="{ backgroundColor: member.color }">{{ member.name.charAt(0) }}</span>
+            <span class="avatar" :style="{ backgroundColor: member.color }">{{
+              member.name.charAt(0)
+            }}</span>
             <span class="member-name">
               {{ member.name }}
               <span v-if="member.isSelf" class="tag">我</span>
@@ -34,15 +45,30 @@
     </div>
 
     <!-- 底栏工具：目前都是占位 -->
-    <footer ref="toolbarElement" class="toolbar"
+    <footer
+      ref="toolbarElement"
+      class="toolbar"
       :class="{ hidden: !toolbarVisible, 'popovers-visible': toolbarOverflowVisible }"
-      @transitionend="handleToolbarTransitionEnd">
+      @transitionend="handleToolbarTransitionEnd"
+    >
       <!-- 屏幕共享：自己共享时，这个按钮变成“关闭共享”；其他成员共享时是灰色的，点击后给出提示 -->
       <div class="tool">
-        <button type="button" class="tool-button share" :class="{ active: isSelfSharing, unavailable: otherIsSharing }"
-          @click="toggleShare">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
+        <button
+          type="button"
+          class="tool-button share"
+          :class="{ active: isSelfSharing, unavailable: otherIsSharing }"
+          @click="toggleShare"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="3" y="4" width="18" height="12" rx="2" />
             <path d="M9 20h6M12 16v4" />
           </svg>
@@ -51,8 +77,16 @@
         <!-- 有人共享之后才出现向下箭头。悬浮上去可以调节共享声音的音量 -->
         <HoverPopover v-if="sharer" placement="top" class="arrow">
           <template #trigger>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M6 9l6 6 6-6" />
             </svg>
           </template>
@@ -60,8 +94,13 @@
             <span>{{ isSelfSharing ? '自己发出的共享音量' : '自己接收的共享音量' }}</span>
             <input v-model.number="activeShareVolume" type="range" min="0" max="100" />
             <span>{{ activeShareVolume }}</span>
-            <button type="button" class="share-mute-button" :class="{ muted: activeShareMuted }"
-              :aria-label="activeShareMuted ? '取消静音共享声音' : '静音共享声音'" @click.stop="toggleShareAudioMute">
+            <button
+              type="button"
+              class="share-mute-button"
+              :class="{ muted: activeShareMuted }"
+              :aria-label="activeShareMuted ? '取消静音共享声音' : '静音共享声音'"
+              @click.stop="toggleShareAudioMute"
+            >
               {{ activeShareMuted ? '取消静音' : '静音' }}
             </button>
           </div>
@@ -71,8 +110,16 @@
       <!-- 关闭共享：只有房主能看到，并且只在其他成员共享时出现 -->
       <div v-if="canForceStop" class="tool">
         <button type="button" class="tool-button stop-share" @click="stopShareDialogOpen = true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="3" y="4" width="18" height="12" rx="2" />
             <path d="M9 20h6M12 16v4" />
             <path d="M9.5 7.5l5 5M14.5 7.5l-5 5" />
@@ -83,9 +130,22 @@
 
       <!-- 开启和关闭麦克风 -->
       <div class="tool">
-        <button type="button" class="tool-button mic" :class="{ muted: !micOn }" @click="micOn = !micOn">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
+        <button
+          type="button"
+          class="tool-button mic"
+          :class="{ muted: !micOn }"
+          @click="micOn = !micOn"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <rect x="9" y="3" width="6" height="11" rx="3" />
             <path d="M6 11a6 6 0 0 0 12 0M12 17v4" />
             <path v-if="!micOn" d="M4 4l16 16" />
@@ -95,8 +155,16 @@
         <!-- 悬浮在向下箭头上，可以调节自己麦克风的音量 -->
         <HoverPopover placement="top" class="arrow">
           <template #trigger>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M6 9l6 6 6-6" />
             </svg>
           </template>
@@ -109,10 +177,22 @@
       </div>
 
       <!-- 成员列表 -->
-      <button type="button" class="tool-button members" :class="{ active: activePanel === 'members' }"
-        @click="togglePanel('members')">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
+      <button
+        type="button"
+        class="tool-button members"
+        :class="{ active: activePanel === 'members' }"
+        @click="togglePanel('members')"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="9" cy="8" r="3.5" />
           <path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6" />
           <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.3c2 .8 3.5 2.9 3.5 5.7" />
@@ -121,20 +201,46 @@
       </button>
 
       <!-- 文字聊天 -->
-      <button type="button" class="tool-button chat" :class="{ active: activePanel === 'chat' }"
-        @click="togglePanel('chat')">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      <button
+        type="button"
+        class="tool-button chat"
+        :class="{ active: activePanel === 'chat' }"
+        @click="togglePanel('chat')"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+          />
         </svg>
         <span>聊天</span>
       </button>
 
       <!-- 邀请：点击后在窗口中显示邀请的浮窗 -->
-      <button type="button" class="tool-button invite" :class="{ active: invitePanelOpen }"
-        @click="invitePanelOpen = !invitePanelOpen">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
+      <button
+        type="button"
+        class="tool-button invite"
+        :class="{ active: invitePanelOpen }"
+        @click="invitePanelOpen = !invitePanelOpen"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="9" cy="8" r="3.5" />
           <path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6" />
           <path d="M18 7v6M15 10h6" />
@@ -145,8 +251,16 @@
       <!-- 退出房间 -->
       <div class="tool">
         <button type="button" class="tool-button exit" @click.stop="handleExitClick">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" />
             <path d="M10 8l4 4-4 4M14 12H3" />
           </svg>
@@ -161,12 +275,20 @@
     </footer>
 
     <!-- 房主点击“关闭共享”后，先弹出确认 -->
-    <ConfirmDialog v-if="stopShareDialogOpen" :message="`确定要关闭“${sharer?.name ?? ''}”的共享吗？`"
-      @cancel="stopShareDialogOpen = false" @confirm="confirmStopShare" />
+    <ConfirmDialog
+      v-if="stopShareDialogOpen"
+      :message="`确定要关闭“${sharer?.name ?? ''}”的共享吗？`"
+      @cancel="stopShareDialogOpen = false"
+      @confirm="confirmStopShare"
+    />
 
     <!-- 邀请的浮窗 -->
-    <InvitePanel v-if="invitePanelOpen" :inviter-name="members[0].name" :owner-name="owner?.name ?? ''"
-      @close="invitePanelOpen = false" />
+    <InvitePanel
+      v-if="invitePanelOpen"
+      :inviter-name="members[0].name"
+      :owner-name="owner?.name ?? ''"
+      @close="invitePanelOpen = false"
+    />
 
     <!-- 提示显示在窗口中央，可自动消失，也可手动关闭 -->
     <div v-if="toast" class="toast" role="status" aria-live="polite">
@@ -188,10 +310,42 @@ import type { ChatMessage, RoomMember } from '../types/room'
 // 原型阶段没有后端，房间里的其他成员都是假数据。
 // 通过“创建房间”进入时自己是房主，通过“加入房间”进入时李四是房主。
 const members = reactive<RoomMember[]>([
-  { id: 'self', name: '', color: '#165dff', isOwner: false, isSelf: true, muted: false, volume: 80 },
-  { id: 'member-2', name: '李四', color: '#00b42a', isOwner: false, isSelf: false, muted: false, volume: 80 },
-  { id: 'member-3', name: '王五', color: '#ff7d00', isOwner: false, isSelf: false, muted: false, volume: 80 },
-  { id: 'member-4', name: '赵六', color: '#722ed1', isOwner: false, isSelf: false, muted: false, volume: 80 },
+  {
+    id: 'self',
+    name: '',
+    color: '#165dff',
+    isOwner: false,
+    isSelf: true,
+    muted: false,
+    volume: 80
+  },
+  {
+    id: 'member-2',
+    name: '李四',
+    color: '#00b42a',
+    isOwner: false,
+    isSelf: false,
+    muted: false,
+    volume: 80
+  },
+  {
+    id: 'member-3',
+    name: '王五',
+    color: '#ff7d00',
+    isOwner: false,
+    isSelf: false,
+    muted: false,
+    volume: 80
+  },
+  {
+    id: 'member-4',
+    name: '赵六',
+    color: '#722ed1',
+    isOwner: false,
+    isSelf: false,
+    muted: false,
+    volume: 80
+  }
 ])
 
 // 当前用户是不是房主，由进入房间的方式决定
@@ -272,9 +426,11 @@ const activeShareVolume = computed({
   set: (value: number) => {
     if (isSelfSharing.value) shareSendVolume.value = value
     else shareReceiveVolume.value = value
-  },
+  }
 })
-const activeShareMuted = computed(() => (isSelfSharing.value ? shareSendMuted.value : shareReceiveMuted.value))
+const activeShareMuted = computed(() =>
+  isSelfSharing.value ? shareSendMuted.value : shareReceiveMuted.value
+)
 
 function toggleShareAudioMute() {
   if (isSelfSharing.value) shareSendMuted.value = !shareSendMuted.value
@@ -348,7 +504,7 @@ const invitePanelOpen = ref(false)
 // 原型阶段的聊天记录只保存在房间窗口里
 const messages = reactive<ChatMessage[]>([
   { id: 1, name: '李四', content: '大家好' },
-  { id: 2, name: '王五', content: '你好' },
+  { id: 2, name: '王五', content: '你好' }
 ])
 
 function sendMessage(content: string) {
@@ -378,7 +534,10 @@ function leaveRoom() {
 
 onMounted(async () => {
   // 原型阶段没有后端：向主进程询问自己的用户名，以及自己在房间里是不是房主
-  const [name, room] = await Promise.all([window.bscreen.getCurrentUser(), window.bscreen.getRoomInfo()])
+  const [name, room] = await Promise.all([
+    window.bscreen.getCurrentUser(),
+    window.bscreen.getRoomInfo()
+  ])
   members[0].name = name
   members[0].isOwner = room.isOwner
   members[1].isOwner = !room.isOwner
@@ -518,7 +677,11 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 24px;
   border-top: 1px solid #e5e6eb;
-  transition: height 0.2s, opacity 0.2s, border-top-width 0.2s, visibility 0s;
+  transition:
+    height 0.2s,
+    opacity 0.2s,
+    border-top-width 0.2s,
+    visibility 0s;
 }
 
 .toolbar.hidden {
@@ -527,7 +690,11 @@ onBeforeUnmount(() => {
   border-top-width: 0;
   pointer-events: none;
   visibility: hidden;
-  transition: height 0.2s, opacity 0.2s, border-top-width 0.2s, visibility 0s linear 0.2s;
+  transition:
+    height 0.2s,
+    opacity 0.2s,
+    border-top-width 0.2s,
+    visibility 0s linear 0.2s;
 }
 
 .toolbar.popovers-visible {

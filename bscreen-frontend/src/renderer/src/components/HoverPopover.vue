@@ -15,7 +15,7 @@ withDefaults(
   defineProps<{
     placement?: 'top' | 'bottom' | 'left'
   }>(),
-  { placement: 'bottom' },
+  { placement: 'bottom' }
 )
 </script>
 

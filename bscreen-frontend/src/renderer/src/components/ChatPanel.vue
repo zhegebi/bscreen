@@ -10,7 +10,13 @@
     </ul>
     <!-- 下面是输入框 -->
     <form class="message-form" @submit.prevent="send">
-      <input ref="inputElement" v-model="draft" type="text" placeholder="输入消息" autocomplete="off" />
+      <input
+        ref="inputElement"
+        v-model="draft"
+        type="text"
+        placeholder="输入消息"
+        autocomplete="off"
+      />
       <button type="submit">发送</button>
     </form>
   </div>
@@ -50,7 +56,7 @@ watch(
     await nextTick()
     const list = listElement.value
     if (list) list.scrollTop = list.scrollHeight
-  },
+  }
 )
 </script>
 

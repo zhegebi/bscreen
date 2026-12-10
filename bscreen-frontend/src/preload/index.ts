@@ -31,5 +31,5 @@ contextBridge.exposeInMainWorld('bscreen', {
   // 房间窗口使用：向主进程询问当前自己是不是房主
   getRoomInfo(): Promise<{ isOwner: boolean }> {
     return ipcRenderer.invoke('get-room-info')
-  },
+  }
 })

@@ -9,6 +9,9 @@ backend_dir       := root / "bscreen-backend"
 
 # cross-platform tools
 and := if os_family() == "windows" { ";" } else { "&&" }
+build_script := if os() == "windows" { "build:win" } else if os() == "macos" { "build:mac" } else { "build:linux" }
+# drop output when doing compile check: NUL on Windows, /dev/null on other systems
+devnull := if os_family() == "windows" { "NUL" } else { "/dev/null" }
 
 
 # List all recipe
@@ -41,9 +44,16 @@ _dev-livekit:
 dev: _dev-frontend _dev-backend _dev-livekit
 
 
-# Build frontend 
+# Build frontend for current OS
 build:
-    cd "{{frontend_dir}}" {{and}} npm run build
+    cd "{{frontend_dir}}" {{and}} npm run {{build_script}}
+
+
+# Check frontend and backend code
+check:
+    cd "{{frontend_dir}}" {{and}} npm run typecheck
+    cd "{{frontend_dir}}" {{and}} npm run lint
+    cd "{{backend_dir}}" {{and}} go build -o {{devnull}} ./...
 
 
 # Backend prod mode
