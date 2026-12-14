@@ -26,7 +26,6 @@ export default defineConfig(
     rules: {
       'vue/require-default-prop': 'off',
       'vue/multi-word-component-names': 'off',
-      // 不强制给函数写返回值类型，交给 TypeScript 自己推断
       '@typescript-eslint/explicit-function-return-type': 'off',
       'vue/block-lang': [
         'error',
@@ -38,5 +37,10 @@ export default defineConfig(
       ]
     }
   },
-  eslintConfigPrettier
+  eslintConfigPrettier,
+  {
+    rules: {
+      'prettier/prettier': 'off'
+    }
+  }
 )

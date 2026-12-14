@@ -5,38 +5,53 @@ import (
 	"bscreen-backend/db"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
 	// init logger
-	handler := slog.NewTextHandler(os.Stdout, nil)
-	logger := slog.New(handler)
-	logger.Info("logger initialized")
+	slogHandler := slog.NewTextHandler(os.Stdout, nil)
+	logger := slog.New(slogHandler)
+	slog.SetDefault(logger)
+	slog.Info("logger initialized")
 
 	// init db
-	_, err := db.Open("data/app.db")
+	slog.Info("init db...")
+	gdb, err := db.Init("data/app.db")
 	if err != nil {
-		logger.Error("open db failed", "error", err)
+		slog.Error("init db failed", "error", err)
 		os.Exit(1)
 	}
-	logger.Info("db initialized")
+	slog.Info("db initialized")
+
+	// get jwt secret from env
+	secret, ok := os.LookupEnv("JWT_SECRET")
+	if !ok || secret == "" {
+		slog.Error("JWT_SECRET is not set")
+		os.Exit(1)
+	}
+
+	// init user API Handler
+	userHandler := api.NewUserHandler(gdb, []byte(secret), 7*24*time.Hour)
 
 	// init gin
+	slog.Info("init gin...")
 	r := gin.New()
 	r.Use(gin.Recovery())
 	apiRoot := r.Group("/api")
-	api.RegisterRoutes(apiRoot)
+	userHandler.RegisterRoutes(apiRoot)
 	err = r.SetTrustedProxies([]string{"127.0.0.1"})
 	if err != nil {
-		logger.Error("set trusted proxies failed", "error", err)
+		slog.Error("set trusted proxies failed", "error", err)
 	}
-	logger.Info("gin initialized")
+	slog.Info("gin initialized")
 
 	// start server
+	slog.Info("start server...")
 	if err := r.Run(":8080"); err != nil {
-		logger.Error("server failed", "error", err)
+		slog.Error("server failed", "error", err)
 		os.Exit(1)
 	}
 }

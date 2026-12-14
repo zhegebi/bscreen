@@ -32,6 +32,7 @@ _dev-frontend:
 # Backend dev mode
 [env('ENV', 'development')]
 [env('GIN_MODE', 'debug')]
+[env('JWT_SECRET', 'dev-secret')]
 _dev-backend:
     cd "{{backend_dir}}" {{and}} go run .
 
