@@ -19,22 +19,29 @@ func main() {
 
 	// init db
 	slog.Info("init db...")
-	gdb, err := db.Init("data/app.db")
+	gdb, err := db.Init("data/app.db", true)
 	if err != nil {
 		slog.Error("init db failed", "error", err)
 		os.Exit(1)
 	}
 	slog.Info("db initialized")
 
-	// get jwt secret from env
-	secret, ok := os.LookupEnv("JWT_SECRET")
-	if !ok || secret == "" {
+	// get config from env
+	LIVEKIT_URL := os.Getenv("LIVEKIT_URL")
+	LIVEKIT_API_KEY := os.Getenv("LIVEKIT_API_KEY")
+	LIVEKIT_API_SECRET := os.Getenv("LIVEKIT_API_SECRET")
+	if LIVEKIT_URL == "" || LIVEKIT_API_KEY == "" || LIVEKIT_API_SECRET == "" {
+		slog.Error("LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET are not set")
+		os.Exit(1)
+	}
+	JWT_SECRET := os.Getenv("JWT_SECRET")
+	if JWT_SECRET == "" {
 		slog.Error("JWT_SECRET is not set")
 		os.Exit(1)
 	}
 
 	// init user API Handler
-	userHandler := api.NewUserHandler(gdb, []byte(secret), 7*24*time.Hour)
+	userHandler := api.NewUserHandler(gdb, []byte(JWT_SECRET), 7*24*time.Hour)
 
 	// init gin
 	slog.Info("init gin...")

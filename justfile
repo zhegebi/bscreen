@@ -33,6 +33,9 @@ _dev-frontend:
 [env('ENV', 'development')]
 [env('GIN_MODE', 'debug')]
 [env('JWT_SECRET', 'dev-secret')]
+[env('LIVEKIT_URL', 'ws://127.0.0.1:7880')]
+[env('LIVEKIT_API_KEY', 'devkey')]
+[env('LIVEKIT_API_SECRET', 'secret')]
 _dev-backend:
     cd "{{backend_dir}}" {{and}} go run .
 

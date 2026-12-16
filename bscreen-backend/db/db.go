@@ -14,7 +14,7 @@ import (
 
 var models = []any{&model.User{}}
 
-func Init(path string) (*gorm.DB, error) {
+func Init(path string, autoMigrate bool) (*gorm.DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
 	}
@@ -36,8 +36,10 @@ func Init(path string) (*gorm.DB, error) {
 		return nil, err
 	}
 	sqlDB.SetMaxOpenConns(1) // max open connections
-	if err := gdb.AutoMigrate(models...); err != nil {
-		return nil, err
+	if autoMigrate {
+		if err := gdb.AutoMigrate(models...); err != nil {
+			return nil, err
+		}
 	}
 	return gdb, nil
 }
