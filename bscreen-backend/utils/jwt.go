@@ -1,4 +1,4 @@
-package auth
+package utils
 
 import (
 	"errors"
@@ -15,8 +15,8 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// Sign function issues token and 'secret' cannot be exposed out of the server
-func Sign(userID uint, secret []byte, ttl time.Duration) (string, error) {
+// SignJWT function issues token and 'secret' cannot be exposed out of the server
+func SignJWT(userID uint, secret []byte, ttl time.Duration) (string, error) {
 	now := time.Now()
 	claims := Claims{
 		UserID: userID,
@@ -30,8 +30,8 @@ func Sign(userID uint, secret []byte, ttl time.Duration) (string, error) {
 	return token.SignedString(secret)
 }
 
-// Parse function verifies token and gets Claims。
-func Parse(tokenString string, secret []byte) (*Claims, error) {
+// ParseJWT function verifies token and gets Claims
+func ParseJWT(tokenString string, secret []byte) (*Claims, error) {
 	claims := &Claims{}
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (any, error) {
 		// check the method to prevent others from faking token using other methods

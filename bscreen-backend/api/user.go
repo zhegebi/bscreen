@@ -1,13 +1,14 @@
 package api
 
 import (
-	"bscreen-backend/auth"
 	"bscreen-backend/errcode"
 	"bscreen-backend/model"
+	"bscreen-backend/utils"
 	"errors"
 	"log/slog"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
@@ -53,9 +54,14 @@ func (h *Handler) Register(c *gin.Context) {
 	}
 
 	req.Username = strings.TrimSpace(req.Username)
+	if n := utf8.RuneCountInString(req.Username); n < 2 || n > 32 {
+		fail(c, 400, errcode.InvalidParams, "用户名或密码长度不符合要求")
+		return
+	}
+
 	// restrictions in binding tag is character number,
 	// but bcrypt restricts byte number (72 Bytes)
-	if req.Username == "" || len([]byte(req.Password)) > 72 {
+	if len([]byte(req.Password)) > 72 {
 		fail(c, 400, errcode.InvalidParams, "用户名或密码长度不符合要求")
 		return
 	}
@@ -64,29 +70,55 @@ func (h *Handler) Register(c *gin.Context) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		slog.Error("register: hash password failed", "username", req.Username, "error", err)
-		fail(c, 500, errcode.Internal, "注册失败")
-		return
-	}
-
-	user := model.User{
-		Username:     req.Username,
-		PasswordHash: string(hash),
-		DisplayName:  req.Username,
-	}
-
-	// Create inserts value, ID and CreatedAt will be filled automatically
-	if err := h.db.Create(&user).Error; err != nil {
-		if errors.Is(err, gorm.ErrDuplicatedKey) {
-			fail(c, 409, errcode.UsernameTaken, "用户名已存在")
-			return
-		}
-		slog.Error("register: create user failed", "username", req.Username, "error", err)
 		fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
 		return
 	}
 
-	// pass the user struct to frontend in the response body
-	c.JSON(201, user)
+	const maxRoomCodeAttempts = 5
+	for attempt := 0; attempt < maxRoomCodeAttempts; attempt++ {
+		code, err := utils.GenerateRoomCode()
+		if err != nil {
+			slog.Error("register: generate personal room code failed", "username", req.Username, "error", err)
+			fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
+			return
+		}
+
+		user := model.User{
+			Username:         req.Username,
+			PasswordHash:     string(hash),
+			DisplayName:      req.Username,
+			PersonalRoomCode: code,
+		}
+
+		// Create inserts value, ID and CreatedAt will be filled automatically
+		err = h.db.Create(&user).Error
+		if err == nil {
+			// pass the user struct to frontend in the response body
+			c.JSON(201, user)
+			return
+		}
+		if !errors.Is(err, gorm.ErrDuplicatedKey) {
+			slog.Error("register: create user failed", "username", req.Username, "error", err)
+			fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
+			return
+		}
+
+		// A duplicate key is caused by either username or personal room code.
+		// If the username is not taken, the code collided and we retry with a new one.
+		var count int64
+		if err := h.db.Model(&model.User{}).Where("username = ?", req.Username).Count(&count).Error; err != nil {
+			slog.Error("register: query user failed", "username", req.Username, "error", err)
+			fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
+			return
+		}
+		if count > 0 {
+			fail(c, 409, errcode.UsernameTaken, "用户名已存在")
+			return
+		}
+	}
+
+	slog.Error("register: generate unique personal room code failed", "username", req.Username)
+	fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
 }
 
 type loginRequest struct {
@@ -122,7 +154,7 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	// sign token
-	token, err := auth.Sign(user.ID, h.secret, h.ttl)
+	token, err := utils.SignJWT(user.ID, h.secret, h.ttl)
 	if err != nil {
 		slog.Error("login: sign token failed", "username", req.Username, "user_id", user.ID, "error", err)
 		fail(c, 500, errcode.Internal, "服务器内部错误，请稍后重试")
@@ -143,7 +175,7 @@ func (h *Handler) Auth() gin.HandlerFunc {
 			return
 		}
 
-		claims, err := auth.Parse(strings.TrimPrefix(header, prefix), h.secret)
+		claims, err := utils.ParseJWT(strings.TrimPrefix(header, prefix), h.secret)
 		if err != nil {
 			fail(c, 401, errcode.Unauthorized, "登录过期，请重新登录")
 			c.Abort()
